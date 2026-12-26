@@ -17,16 +17,22 @@ on:
         description: >-
           Newline-separated globs, relative to the repo root. When every file a
           PR or push changes matches one, `test` is skipped. A directory pattern
-          such as `docs` covers everything inside it. Empty always runs.
+          such as `docs` covers everything inside it. Set to `none` to disable
+          skipping and always run `test`.
         type: string
-        default: ""
+        default: |
+          **/*.md
+          docs
+          LICENSE
+          .gitignore
+          .editorconfig
 
 jobs:
-  # Decides whether anything outside `paths-ignore` changed. Only runs when
-  # `paths-ignore` is set; anything it can't decide (no base commit, API error,
-  # 300+ files) runs the tests rather than risk skipping them.
+  # Decides whether anything outside `paths-ignore` changed. Skipped when
+  # `paths-ignore` is empty or `none`; anything it can't decide (no base commit,
+  # API error, 300+ files) runs the tests rather than risk skipping them.
   changes:
-    if: inputs.paths-ignore != ''
+    if: inputs.paths-ignore != '' && inputs.paths-ignore != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

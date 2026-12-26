@@ -37,7 +37,7 @@ The reusable workflow needs no configuration. On `macos-26` it detects the proje
 
 ### Skip docs-only changes
 
-Set `paths-ignore` to skip the tests when every changed file matches one of its globs:
+By default, `paths-ignore` skips the macOS `test` job when every changed file matches `**/*.md`, `docs`, `LICENSE`, `.gitignore`, or `.editorconfig`. Override `paths-ignore` to customize the list, or set `paths-ignore: none` to always run `test`:
 
 ```yaml
   macos:
@@ -51,7 +51,7 @@ Set `paths-ignore` to skip the tests when every changed file matches one of its 
 
 ```mermaid
 flowchart LR
-  E["PR or push"] --> X{"paths-ignore set?"}
+  E["PR or push"] --> X{"paths-ignore enabled?"}
   X -- no --> T["test"]
   X -- yes --> C["changes<br/>compare API"] --> M{"every file ignored?"}
   M -- no --> T
@@ -62,12 +62,12 @@ flowchart LR
 - A rename counts at both its old and new path.
 - When the answer is unknown, the tests run: manual runs, pushes that create a branch, API errors and diffs of 300+ files (the compare API's limit).
 - Use this input rather than a trigger-level `paths-ignore:`. A workflow skipped by its trigger never reports, so a required `macos / test` check would block the PR. A skipped job reports success.
-- The `changes` job only runs when `paths-ignore` is set, on `ubuntu-latest`.
+- The `changes` job runs on `ubuntu-latest` unless `paths-ignore` is set to `none` (or empty).
 
 | Input | Default | Purpose |
 |---|---|---|
 | `runner` | `macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
-| `paths-ignore` | Empty | Globs, one per line. Skip the tests when every changed file matches one. |
+| `paths-ignore` | `**/*.md`, `docs`, `LICENSE`, `.gitignore`, `.editorconfig` | Globs, one per line. Skip the tests when every changed file matches one. Set to `none` to always run. |
 
 ## macOS releases
 
