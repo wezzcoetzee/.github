@@ -113,10 +113,21 @@ jobs:
           persist-credentials: false
 
       # Opt-in: a committed .swift-format config turns on strict linting.
-      # Runs before the build so .build/ is never linted.
+      # Runs before cache restore and build so .build/ and .derivedData/ are never linted.
       - name: Lint
         if: hashFiles('.swift-format') != ''
         run: swift format lint --strict --recursive --parallel .
+
+      - name: Cache Swift build artifacts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build
+            .derivedData
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-${{ runner.arch }}-swift-${{ hashFiles('Package.resolved', 'Package.swift', 'project.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-swift-
 
       - name: Test
         run: |
@@ -127,5 +138,6 @@ jobs:
           brew install xcodegen
           xcodegen generate
           name=$(awk '/^name:/ { print $2; exit }' project.yml)
-          xcodebuild test -project "$name.xcodeproj" -scheme "$name" -destination platform=macOS -quiet \
+          xcodebuild test -project "$name.xcodeproj" -scheme "$name" -destination platform=macOS \
+            -derivedDataPath .derivedData -quiet \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
