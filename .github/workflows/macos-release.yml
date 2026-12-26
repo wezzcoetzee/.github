@@ -29,6 +29,7 @@ on:
 jobs:
   release:
     runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
     permissions:
       contents: write
     concurrency:
@@ -64,6 +65,9 @@ jobs:
 
       - name: Set up build tools
         if: inputs.setup-command != ''
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: ${{ inputs.setup-command }}
 
       - name: Build and package
