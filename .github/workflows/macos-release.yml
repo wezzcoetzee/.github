@@ -6,7 +6,7 @@ on:
       runner:
         description: macOS runner label with the required Xcode and Swift toolchain.
         type: string
-        default: macos-26
+        default: blacksmith-6vcpu-macos-26
       setup-command:
         description: Optional setup command, for example brew install xcodegen.
         type: string

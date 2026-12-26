@@ -33,7 +33,7 @@ jobs:
     uses: wezzcoetzee/.github/.github/workflows/macos-ci.yml@main
 ```
 
-The reusable workflow needs no configuration. On `macos-26` it detects the project type: a repository with a `project.yml` is an XcodeGen app, generated and tested with `xcodebuild test` using the scheme named by `project.yml`'s `name:` and ad-hoc signing, and anything else runs `swift test`. Linting is opt-in: commit a `.swift-format` configuration and the workflow runs `swift format lint --strict` before testing. Use the `runner` input to pick a different macOS runner.
+The reusable workflow needs no configuration. On `blacksmith-6vcpu-macos-26` (Apple Silicon M4, 6 vCPU / 24 GB RAM; requires the Blacksmith GitHub App installed on `@wezzcoetzee`) it detects the project type: a repository with a `project.yml` is an XcodeGen app, generated and tested with `xcodebuild test` using the scheme named by `project.yml`'s `name:` and ad-hoc signing, and anything else runs `swift test`. Linting is opt-in: commit a `.swift-format` configuration and the workflow runs `swift format lint --strict` before testing. Use the `runner` input to pick a different macOS runner (such as `macos-26` for stock GitHub Actions).
 
 ### Skip docs-only changes
 
@@ -66,7 +66,7 @@ flowchart LR
 
 | Input | Default | Purpose |
 |---|---|---|
-| `runner` | `macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
+| `runner` | `blacksmith-6vcpu-macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
 | `paths-ignore` | Empty | Globs, one per line. Skip the tests when every changed file matches one. |
 
 ## macOS releases
@@ -87,13 +87,13 @@ jobs:
     uses: wezzcoetzee/.github/.github/workflows/macos-release.yml@main
 ```
 
-The reusable workflow checks out the caller's tag on `macos-26`, sets `VERSION` to the tag without its leading `v`, and runs `./make-app.sh "$VERSION"`. It publishes `dist/*.dmg` and `dist/*.zip` with generated release notes. Each artifact pattern must match a file, and filenames must be unique. Rerunning a tag replaces matching assets on its existing release without changing its notes or prerelease status. The workflow rejects branch runs.
+The reusable workflow checks out the caller's tag on `blacksmith-6vcpu-macos-26`, sets `VERSION` to the tag without its leading `v`, and runs `./make-app.sh "$VERSION"`. It publishes `dist/*.dmg` and `dist/*.zip` with generated release notes. Each artifact pattern must match a file, and filenames must be unique. Rerunning a tag replaces matching assets on its existing release without changing its notes or prerelease status. The workflow rejects branch runs.
 
 The app's build script owns packaging and signing. Notchivity's script already ad-hoc signs its app before packaging, so it needs no Apple credentials. Ad-hoc signing does not notarise the app or remove Gatekeeper's first-launch checks.
 
 | Input | Default | Purpose |
 |---|---|---|
-| `runner` | `macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
+| `runner` | `blacksmith-6vcpu-macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
 | `setup-command` | Empty | Install tools or select an installed Xcode before building. |
 | `build-command` | `./make-app.sh "$VERSION"` | Build, sign and package using the app's own script. |
 | `artifacts` | `dist/*.dmg` and `dist/*.zip` | Newline-separated file globs relative to the repository root. |
