@@ -21,7 +21,7 @@ flowchart LR
   GHR["App's GitHub Releases"]
 
   OTHER -- "inherits defaults" --> H
-  APP -- "calls on PR and push" --> CI
+  APP -- "calls on PR" --> CI
   APP -- "calls on version tag" --> REL
   CI -- "lists changed files" --> API
   CI -- "restores and saves builds" --> CACHE
@@ -33,13 +33,13 @@ flowchart LR
 | Part | Job | Where |
 |---|---|---|
 | Community files and templates | Defaults for repositories that don't define their own | [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md), [issue forms](.github/ISSUE_TEMPLATE) |
-| macOS CI | Decide whether to test, then lint and test a SwiftPM or XcodeGen app | [macos-ci.yml](.github/workflows/macos-ci.yml) |
+| macOS CI | Decide whether to test, then lint and test a SwiftPM or XcodeGen app and any Bun code beside it | [macos-ci.yml](.github/workflows/macos-ci.yml) |
 | macOS release | Run the app's build script and publish the files | [macos-release.yml](.github/workflows/macos-release.yml) |
 | Own checks | Lint workflow files and PR titles, for this repository only | [actionlint.yml](.github/workflows/actionlint.yml), [pr-lint.yml](.github/workflows/pr-lint.yml) |
 
 ## Main flow
 
-A pull request or push in an app repository, with default inputs. The release workflow is a single job: require a tag, build with the app's script, then create the release or replace its assets.
+A pull request in an app repository, with default inputs. The release workflow is a single job: require a tag, build with the app's script, then create the release or replace its assets.
 
 ```mermaid
 sequenceDiagram
@@ -58,8 +58,9 @@ sequenceDiagram
   else "anything else changed, or the list is unknown"
     Changes-->>Test: "run = true"
     Test->>Test: "lint if .swift-format exists"
+    Test->>Test: "Bun lint, typecheck and tests if bun.lock exists"
     Test->>Cache: "restore"
-    Test->>Test: "swift test, or xcodegen and xcodebuild test"
+    Test->>Test: "swift test (swift build if no tests), or xcodegen and xcodebuild test"
     Test->>Cache: "save"
     Test-->>App: "pass or fail"
   end
@@ -80,7 +81,7 @@ sequenceDiagram
 | Chosen | Rejected | Why |
 |---|---|---|
 | Two reusable workflows | A copy in each app | Apps need only a few lines of caller YAML ([#8](https://github.com/wezzcoetzee/.github/pull/8), [#11](https://github.com/wezzcoetzee/.github/pull/11)) |
-| Detect the project type from `project.yml` | Required inputs | Every app can use the same caller ([#11](https://github.com/wezzcoetzee/.github/pull/11)) |
+| Detect the project type from `project.yml`, and Bun code from `bun.lock` | Required inputs | Every app can use the same caller ([#11](https://github.com/wezzcoetzee/.github/pull/11)) |
 | Lint only when `.swift-format` exists | One shared style for all apps | Most apps had hundreds to thousands of warnings, and a surprise mass reformat would hit open branches ([#11](https://github.com/wezzcoetzee/.github/pull/11)) |
 | A `changes` job that lists ignored paths | Trigger-level `paths-ignore`, or a list of allowed paths | Required checks still report, and an ignore list suits single-app repositories ([#13](https://github.com/wezzcoetzee/.github/pull/13)) |
 | Skip docs-only changes by default | Opt-in skipping | No caller had opted in, so docs-only changes waited for a macOS runner ([#17](https://github.com/wezzcoetzee/.github/pull/17)) |
