@@ -18,22 +18,29 @@ GitHub uses the community health files and issue/PR templates as defaults for re
 
 ## macOS CI
 
-Add `.github/workflows/ci.yml` to an app repository to lint and test every pull request and push to `main`:
+Add `.github/workflows/ci.yml` to an app repository to lint and test every pull request:
 
 ```yaml
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 jobs:
   macos:
     uses: wezzcoetzee/.github/.github/workflows/macos-ci.yml@main
 ```
 
-The reusable workflow needs no configuration. On `macos-26` it detects the project type: a repository with a `project.yml` is an XcodeGen app, generated and tested with `xcodebuild test` using the scheme named by `project.yml`'s `name:` and ad-hoc signing, and anything else runs `swift test`. Linting is opt-in: commit a `.swift-format` configuration and the workflow runs `swift format lint --strict` before testing. Use the `runner` input to pick a different macOS runner.
+The reusable workflow needs no configuration. On `macos-26` it detects the project type: a repository with a `project.yml` is an XcodeGen app, generated and tested with `xcodebuild test` using the scheme named by `project.yml`'s `name:` and ad-hoc signing, and anything else runs `swift test`, or `swift build` when the package has no test target. Linting is opt-in: commit a `.swift-format` configuration and the workflow runs `swift format lint --strict` before testing. Use the `runner` input to pick a different macOS runner.
+
+A repository with a `bun.lock` at its root also runs `bun run lint`, `bun run typecheck` and `bun test` first, so its `package.json` needs `lint` and `typecheck` scripts. If the Swift code isn't at the root, point `package-path` at it:
+
+```yaml
+  macos:
+    uses: wezzcoetzee/.github/.github/workflows/macos-ci.yml@main
+    with:
+      package-path: dock
+```
 
 ### Skip docs-only changes
 
@@ -67,6 +74,7 @@ flowchart LR
 | Input | Default | Purpose |
 |---|---|---|
 | `runner` | `macos-26` | Choose a macOS runner with the app's required Xcode/Swift version. |
+| `package-path` | `.` | Directory holding `Package.swift` or `project.yml`, relative to the repository root. |
 | `paths-ignore` | `**/*.md`, `docs`, `LICENSE`, `.gitignore`, `.editorconfig` | Globs, one per line. Skip the tests when every changed file matches one. Set to `none` to always run. |
 
 ## macOS releases
