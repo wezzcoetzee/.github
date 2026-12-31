@@ -5,7 +5,8 @@ name: macOS CI
 # anything else is a SwiftPM package, built when it has no test target. A root
 # `bun.lock` adds the repo's Bun lint, typecheck and tests. With `paths-ignore`
 # set, `changes` skips `test` when every changed file is ignored; a skipped job
-# still satisfies a required status check.
+# still satisfies a required status check. `title` checks that the PR title
+# follows Conventional Commits, whatever files changed.
 
 on:
   workflow_call:
@@ -33,6 +34,31 @@ on:
           .editorconfig
 
 jobs:
+  title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # Read the live title: a re-run replays the original event, so the title in
+      # it would still be the old one after a fix.
+      - name: Check PR title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.url }}
+          EVENT_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -o pipefail
+          title=$(curl -fsS --retry 3 --max-time 30 -H "Authorization: Bearer $GH_TOKEN" "$PR_URL" | jq -er .title) || {
+            echo "::warning::Could not read the current PR title; checking the one from the event."
+            title=$EVENT_TITLE
+          }
+          pattern='^(feat|fix|refactor|perf|docs|test|build|ci|chore|style|revert)(\([^()]+\))?!?: [^ ]'
+          if [[ ! $title =~ $pattern ]]; then
+            echo "::error::PR title must look like 'feat(auth): add Google sign-in'. Types: feat, fix, refactor, perf, docs, test, build, ci, chore, style, revert. Edit the title, then choose 'Re-run failed jobs'."
+            exit 1
+          fi
+
   # Decides whether anything outside `paths-ignore` changed. Skipped when
   # `paths-ignore` is empty or `none`; anything it can't decide (no base commit,
   # API error, 300+ files) runs the tests rather than risk skipping them.

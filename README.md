@@ -18,7 +18,7 @@ GitHub uses the community health files and issue/PR templates as defaults for re
 
 ## macOS CI
 
-Add `.github/workflows/ci.yml` to an app repository to lint and test every pull request:
+Add `.github/workflows/ci.yml` to an app repository to lint and test every pull request and check its title:
 
 ```yaml
 name: CI
@@ -41,6 +41,12 @@ A repository with a `bun.lock` at its root also runs `bun run lint`, `bun run ty
     with:
       package-path: dock
 ```
+
+### PR titles
+
+The `title` job fails when a pull request's title doesn't follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): short description`, with an optional scope. The types are `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`, `style` and `revert`. It runs on Ubuntu and covers docs-only changes too.
+
+After fixing a title, choose **Re-run failed jobs**, which reads the new title. To block merging on it, require the `macos / title` check.
 
 ### Skip docs-only changes
 
