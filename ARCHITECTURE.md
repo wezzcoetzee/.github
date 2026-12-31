@@ -12,7 +12,7 @@ flowchart LR
     H["Community files and templates"]
     CI["macos-ci.yml"]
     REL["macos-release.yml"]
-    OWN["actionlint.yml and pr-lint.yml"]
+    OWN["actionlint.yml"]
   end
   APP["App repository"]
   OTHER["Repository without its own files"]
@@ -35,7 +35,7 @@ flowchart LR
 | Community files and templates | Defaults for repositories that don't define their own | [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md), [issue forms](.github/ISSUE_TEMPLATE) |
 | macOS CI | Decide whether to test, then lint and test a SwiftPM or XcodeGen app and any Bun code beside it | [macos-ci.yml](.github/workflows/macos-ci.yml) |
 | macOS release | Run the app's build script and publish the files | [macos-release.yml](.github/workflows/macos-release.yml) |
-| Own checks | Lint workflow files and PR titles, for this repository only | [actionlint.yml](.github/workflows/actionlint.yml), [pr-lint.yml](.github/workflows/pr-lint.yml) |
+| Own checks | Lint workflow files, for this repository only | [actionlint.yml](.github/workflows/actionlint.yml) |
 
 ## Main flow
 

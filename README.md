@@ -14,7 +14,7 @@ Default [community health files](https://docs.github.com/en/communities/setting-
 | `.github/dependabot.yml` | Automated dependency updates |
 | `.github/workflows/` | Reusable macOS CI and release workflows, plus this repo's own linting |
 
-GitHub uses the community health files and issue/PR templates as defaults for repositories that don't define their own. Workflows, Dependabot configuration and the license are not inherited. The PR title lint and actionlint workflows only run in this repository.
+GitHub uses the community health files and issue/PR templates as defaults for repositories that don't define their own. Workflows, Dependabot configuration and the license are not inherited. The actionlint workflow only runs in this repository.
 
 ## macOS CI
 
