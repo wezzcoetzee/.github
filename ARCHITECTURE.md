@@ -33,13 +33,13 @@ flowchart LR
 | Part | Job | Where |
 |---|---|---|
 | Community files and templates | Defaults for repositories that don't define their own | [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md), [issue forms](.github/ISSUE_TEMPLATE) |
-| macOS CI | Decide whether to test, then lint and test a SwiftPM or XcodeGen app and any Bun code beside it | [macos-ci.yml](.github/workflows/macos-ci.yml) |
+| macOS CI | Check the PR title, decide whether to test, then lint and test a SwiftPM or XcodeGen app and any Bun code beside it | [macos-ci.yml](.github/workflows/macos-ci.yml) |
 | macOS release | Run the app's build script and publish the files | [macos-release.yml](.github/workflows/macos-release.yml) |
 | Own checks | Lint workflow files, for this repository only | [actionlint.yml](.github/workflows/actionlint.yml) |
 
 ## Main flow
 
-A pull request in an app repository, with default inputs. The release workflow is a single job: require a tag, build with the app's script, then create the release or replace its assets.
+A pull request in an app repository, with default inputs. A separate `title` job, not shown, checks the PR title alongside this. The release workflow is a single job: require a tag, build with the app's script, then create the release or replace its assets.
 
 ```mermaid
 sequenceDiagram
@@ -69,7 +69,7 @@ sequenceDiagram
 ## Boundaries and constraints
 
 - **A merge to `main` is a release.** Callers that use `@main` get workflow changes on their next run, with no staging step. A broken workflow breaks their CI or releases at once. [actionlint](.github/workflows/actionlint.yml) checks syntax and shell, not behaviour, so try behaviour changes from a caller pointed at the branch.
-- **The `test` job ID is part of the public interface.** Callers require a check named after it, such as `macos / test`. Renaming it leaves their pull requests waiting on a check that never reports.
+- **The `test` and `title` job IDs are part of the public interface.** Callers can require checks named after them, such as `macos / test`. Renaming one leaves their pull requests waiting on a check that never reports.
 - **Skip inside the workflow, not at the trigger.** A workflow filtered out by a trigger-level `paths-ignore` never reports, which blocks a required check. A skipped job counts as passing.
 - **Uncertainty should run the tests.** The matcher runs them when it has no base commit, the API fails or the diff reaches 300 files. This does not cover the `changes` job itself failing: `test` is then skipped, so a required `test` check alone does not catch it.
 - **Lint runs before the cache restore.** The other order would lint restored `.build/` and `.derivedData/` contents.
